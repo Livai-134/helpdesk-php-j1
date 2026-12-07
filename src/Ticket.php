@@ -2,11 +2,11 @@
 
 class Ticket
 {
-    public int $id;
-    public string $title;
-    public string $description;
-    public string $priority;
-    public string $status;
+    private int $id;
+    private string $title;
+    private string $description;
+    private string $priority;
+    private string $status;
 
     public function __construct(
         int $id,
@@ -15,11 +15,42 @@ class Ticket
         string $priority,
         string $status
     ) {
+        $allowedStatus = ['ouvert', 'en_cours', 'ferme'];
+
+        if (!in_array($status, $allowedStatus, true)) {
+            throw new InvalidArgumentException('Etat invalide.');
+        }
+
         $this->id = $id;
-        $this->title = $title;
         $this->description = $description;
-        $this->priority = $priority;
         $this->status = $status;
+        $this->changeTitle($title);
+        $this->changePriority($priority);
+    }
+
+    public function getId(): int
+    {
+        return $this->id;
+    }
+
+    public function getTitle(): string
+    {
+        return $this->title;
+    }
+
+    public function getDescription(): string
+    {
+        return $this->description;
+    }
+
+    public function getPriority(): string
+    {
+        return $this->priority;
+    }
+
+    public function getStatus(): string
+    {
+        return $this->status;
     }
 
     public function display(): void
@@ -34,11 +65,21 @@ class Ticket
 
     public function changeTitle(string $newTitle): void
     {
+        if (trim($newTitle) === '') {
+            throw new InvalidArgumentException('Le titre ne peut pas etre vide.');
+        }
+
         $this->title = $newTitle;
     }
 
     public function changePriority(string $newPriority): void
     {
+        $allowedPriorities = ['basse', 'normale', 'haute', 'critique'];
+
+        if (!in_array($newPriority, $allowedPriorities, true)) {
+            throw new InvalidArgumentException('Priorite invalide.');
+        }
+
         $this->priority = $newPriority;
     }
 

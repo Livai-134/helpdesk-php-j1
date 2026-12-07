@@ -18,11 +18,11 @@ $ticket2 = new Ticket(
     "en_cours"
 );
 
-echo "Ticket " . $ticket1->id . " : " . $ticket1->title . PHP_EOL;
-echo "Ticket " . $ticket2->id . " : " . $ticket2->title . PHP_EOL;
+echo "Ticket " . $ticket1->getId() . " : " . $ticket1->getTitle() . PHP_EOL;
+echo "Ticket " . $ticket2->getId() . " : " . $ticket2->getTitle() . PHP_EOL;
 
 echo PHP_EOL . "On modifie la priorité du ticket 1" . PHP_EOL;
-$ticket1->priority = "critique";
+$ticket1->changePriority("critique");
 
-echo "Priorité du ticket 1 : " . $ticket1->priority . PHP_EOL;
-echo "Priorité du ticket 2 : " . $ticket2->priority . PHP_EOL;
+echo "Priorité du ticket 1 : " . $ticket1->getPriority() . PHP_EOL;
+echo "Priorité du ticket 2 : " . $ticket2->getPriority() . PHP_EOL;
