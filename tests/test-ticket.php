@@ -1,13 +1,18 @@
 <?php
 
+require_once __DIR__ . '/../src/Entity/User.php';
+require_once __DIR__ . '/../src/Entity/Client.php';
 require_once __DIR__ . '/../src/Entity/Ticket.php';
+
+$client = new Client(1, "Livai Ackerman", "livai.ackerman@helpdesk.test");
 
 $ticket1 = new Ticket(
     1,
     "Ordinateur ne démarre plus",
     "Le PC du bureau 12 reste sur un écran noir.",
     "haute",
-    "ouvert"
+    "ouvert",
+    $client
 );
 
 $ticket2 = new Ticket(
@@ -15,7 +20,8 @@ $ticket2 = new Ticket(
     "Impossible d'accéder à la messagerie",
     "Outlook affiche une erreur de mot de passe.",
     "normale",
-    "en_cours"
+    "en_cours",
+    $client
 );
 
 echo "Ticket " . $ticket1->getId() . " : " . $ticket1->getTitle() . PHP_EOL;

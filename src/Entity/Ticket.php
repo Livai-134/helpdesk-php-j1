@@ -7,7 +7,9 @@ class Ticket
     private string $description;
     private string $priority;
     private string $status;
-    private ?User $creator;
+    private User $creator;
+    private ?Technician $assignedTechnician = null;
+    private array $comments = [];
 
     public function __construct(
         int $id,
@@ -15,7 +17,7 @@ class Ticket
         string $description,
         string $priority,
         string $status,
-        ?User $creator = null
+        User $creator
     ) {
         $allowedStatus = ['ouvert', 'en_cours', 'ferme'];
 
@@ -56,7 +58,7 @@ class Ticket
         return $this->status;
     }
 
-    public function getCreator(): ?User
+    public function getCreator(): User
     {
         return $this->creator;
     }
@@ -69,8 +71,18 @@ class Ticket
         echo "Priorité : " . $this->priority . PHP_EOL;
         echo "État : " . $this->status . PHP_EOL;
 
-        if ($this->creator !== null) {
-            echo "Créé par : " . $this->creator->getDisplayName() . PHP_EOL;
+        echo "Créé par : " . $this->creator->getDisplayName() . PHP_EOL;
+
+        if ($this->assignedTechnician !== null) {
+            echo "Technicien : " . $this->assignedTechnician->getDisplayName() . PHP_EOL;
+        } else {
+            echo "Technicien : aucun pour le moment" . PHP_EOL;
+        }
+
+        echo "Commentaires : " . count($this->comments) . PHP_EOL;
+
+        foreach ($this->comments as $comment) {
+            echo "  - " . $comment->getAuthor()->getName() . " : " . $comment->getContent() . PHP_EOL;
         }
 
         echo "--------------------" . PHP_EOL;
@@ -99,5 +111,30 @@ class Ticket
     public function close(): void
     {
         $this->status = "ferme";
+    }
+
+    public function assignTo(Technician $technician): void
+    {
+        $this->assignedTechnician = $technician;
+    }
+
+    public function getAssignedTechnician(): ?Technician
+    {
+        return $this->assignedTechnician;
+    }
+
+    public function unassign(): void
+    {
+        $this->assignedTechnician = null;
+    }
+
+    public function addComment(Comment $comment): void
+    {
+        $this->comments[] = $comment;
+    }
+
+    public function getComments(): array
+    {
+        return $this->comments;
     }
 }

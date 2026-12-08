@@ -1,13 +1,18 @@
 <?php
 
+require_once __DIR__ . '/../src/Entity/User.php';
+require_once __DIR__ . '/../src/Entity/Client.php';
 require_once __DIR__ . '/../src/Entity/Ticket.php';
+
+$client = new Client(1, "Livai Ackerman", "livai.ackerman@helpdesk.test");
 
 $ticket = new Ticket(
     4,
     "Écran qui clignote",
     "L'écran du poste 8 clignote depuis ce matin.",
     "normale",
-    "ouvert"
+    "ouvert",
+    $client
 );
 
 echo "Test 1 : lire le titre avec getTitle()" . PHP_EOL;
