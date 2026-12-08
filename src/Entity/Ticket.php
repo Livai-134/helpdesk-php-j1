@@ -7,7 +7,7 @@ class Ticket
     private string $description;
     private string $priority;
     private string $status;
-    private ?Utilisateur $creator;
+    private ?User $creator;
 
     public function __construct(
         int $id,
@@ -15,7 +15,7 @@ class Ticket
         string $description,
         string $priority,
         string $status,
-        ?Utilisateur $creator = null
+        ?User $creator = null
     ) {
         $allowedStatus = ['ouvert', 'en_cours', 'ferme'];
 
@@ -56,7 +56,7 @@ class Ticket
         return $this->status;
     }
 
-    public function getCreator(): ?Utilisateur
+    public function getCreator(): ?User
     {
         return $this->creator;
     }
@@ -70,7 +70,7 @@ class Ticket
         echo "État : " . $this->status . PHP_EOL;
 
         if ($this->creator !== null) {
-            echo "Créé par : " . $this->creator->getFullName() . PHP_EOL;
+            echo "Créé par : " . $this->creator->getDisplayName() . PHP_EOL;
         }
 
         echo "--------------------" . PHP_EOL;

@@ -1,12 +1,13 @@
 <?php
 
-require_once __DIR__ . '/src/Utilisateur.php';
-require_once __DIR__ . '/src/Ticket.php';
+require_once __DIR__ . '/src/Entity/User.php';
+require_once __DIR__ . '/src/Entity/Client.php';
+require_once __DIR__ . '/src/Entity/Ticket.php';
 
 echo "Bienvenue dans le projet Helpdesk !" . PHP_EOL . PHP_EOL;
 
-$livai = new Utilisateur(1, "Livai", "Ackerman", "livai.ackerman@helpdesk.test");
-$hange = new Utilisateur(2, "Hange", "Zoe", "hange.zoe@helpdesk.test");
+$livai = new Client(1, "Livai Ackerman", "livai.ackerman@helpdesk.test");
+$hange = new Client(2, "Hange Zoe", "hange.zoe@helpdesk.test");
 
 $ticket1 = new Ticket(
     1,
