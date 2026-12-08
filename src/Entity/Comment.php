@@ -1,6 +1,8 @@
 <?php
 
-class Comment
+require_once __DIR__ . '/../Contract/NotifiableInterface.php';
+
+class Comment implements NotifiableInterface
 {
     private int $id;
     private Ticket $ticket;
@@ -37,5 +39,11 @@ class Comment
     public function getContent(): string
     {
         return $this->content;
+    }
+
+    public function getNotificationMessage(): string
+    {
+        return 'Un nouveau commentaire de ' . $this->author->getName()
+            . ' a été ajouté au ticket #' . $this->ticket->getId() . '.';
     }
 }

@@ -1,6 +1,8 @@
 <?php
 
-class Ticket
+require_once __DIR__ . '/../Contract/NotifiableInterface.php';
+
+class Ticket implements NotifiableInterface
 {
     private int $id;
     private string $title;
@@ -136,5 +138,17 @@ class Ticket
     public function getComments(): array
     {
         return $this->comments;
+    }
+
+    public function getNotificationMessage(): string
+    {
+        $statusLabels = [
+            'ouvert' => 'ouvert',
+            'en_cours' => 'en cours de traitement',
+            'ferme' => 'fermé',
+        ];
+
+        return 'Le ticket #' . $this->id . ' "' . $this->title . '" est actuellement '
+            . $statusLabels[$this->status] . '.';
     }
 }
