@@ -53,6 +53,7 @@ Démos des différentes couches (Jour 3) :
 php examples/demo_repository.php
 php examples/demo_service.php
 php examples/demo_controller.php
+php examples/demo_autoload.php
 ```
 
 Scripts de démonstration du Jour 2 :
@@ -167,6 +168,7 @@ Le détail des relations est expliqué dans `docs/relations-objets.md` et le dia
 
 ### Jour 3
 
+- Pour tester l'autoloading, j'ai renommé temporairement le namespace de `Client.php` en `App\Entity` : PHP affiche `Class "App\Entity\User" not found` : `Client` cherche maintenant `User` dans le mauvais namespace, et le namespace ne correspond plus au dossier. J'ai remis `App\Entities` et tout refonctionne.
 - `composer` n'était pas reconnu dans le terminal après l'installation. J'ai utilisé `composer.phar` directement dans le projet (`php composer.phar dump-autoload`) et je l'ai ajouté au `.gitignore`.
 - Après avoir ajouté les namespaces, `InvalidArgumentException` n'était plus trouvée dans les entités : PHP la cherchait dans `App\Entities`. Il a fallu ajouter `use InvalidArgumentException;`.
 - Les anciens tests et exemples utilisaient des `require` vers `src/Entity/`. Je les ai remplacés par l'autoloader et des `use`.
