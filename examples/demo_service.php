@@ -6,6 +6,7 @@ require_once __DIR__ . '/../tests/outils.php';
 use App\Entities\Client;
 use App\Repositories\InMemoryTicketRepository;
 use App\Services\TicketService;
+use App\Entities\TicketStatus;
 
 echo "===== Demo du service de tickets =====" . PHP_EOL;
 
@@ -17,7 +18,7 @@ $ticket = $ticketService->createTicket('Ordinateur en panne', 'Le poste ne demar
 
 // 2. Il est bien enregistre, ouvert et lie au demandeur
 verifier($ticketService->getTicket($ticket->getId()) === $ticket, "Le ticket est enregistré");
-verifier($ticket->getStatus() === 'ouvert', "Le statut initial est ouvert");
+verifier($ticket->getStatus() === TicketStatus::OPEN, "Le statut initial est ouvert");
 verifier($ticket->getCreator() === $livai, "Le demandeur est Livai");
 
 // 3 et 4. Un titre vide est refuse
@@ -38,7 +39,7 @@ try {
 
 // 5 et 6. Fermer un ticket ouvert
 $ticketService->closeTicket($ticket->getId());
-verifier($ticket->getStatus() === 'ferme', "Le ticket est maintenant fermé");
+verifier($ticket->getStatus() === TicketStatus::CLOSED, "Le ticket est maintenant fermé");
 
 // 7 et 8. Le fermer une deuxieme fois est refuse
 try {

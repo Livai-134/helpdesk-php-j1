@@ -8,6 +8,7 @@ use App\Entities\Client;
 use App\Entities\Technician;
 use App\Entities\Ticket;
 use App\Entities\Comment;
+use App\Entities\TicketStatus;
 
 echo "===== Tests des relations du Ticket =====" . PHP_EOL;
 
@@ -19,7 +20,7 @@ $ticket = new Ticket(
     "Connexion impossible",
     "Impossible de se connecter au réseau de l'entreprise.",
     "normale",
-    "ouvert",
+    TicketStatus::OPEN,
     $client
 );
 

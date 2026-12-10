@@ -11,7 +11,7 @@ class Ticket implements NotifiableInterface
     private string $title;
     private string $description;
     private string $priority;
-    private string $status;
+    private TicketStatus $status;
     private User $creator;
     private ?Technician $assignedTechnician = null;
     private array $comments = [];
@@ -21,15 +21,9 @@ class Ticket implements NotifiableInterface
         string $title,
         string $description,
         string $priority,
-        string $status,
+        TicketStatus $status,
         User $creator
     ) {
-        $allowedStatus = ['ouvert', 'en_cours', 'ferme'];
-
-        if (!in_array($status, $allowedStatus, true)) {
-            throw new InvalidArgumentException('Etat invalide.');
-        }
-
         $this->id = $id;
         $this->description = $description;
         $this->status = $status;
@@ -58,7 +52,7 @@ class Ticket implements NotifiableInterface
         return $this->priority;
     }
 
-    public function getStatus(): string
+    public function getStatus(): TicketStatus
     {
         return $this->status;
     }
@@ -74,7 +68,7 @@ class Ticket implements NotifiableInterface
         echo "Titre : " . $this->title . PHP_EOL;
         echo "Description : " . $this->description . PHP_EOL;
         echo "Priorité : " . $this->priority . PHP_EOL;
-        echo "État : " . $this->status . PHP_EOL;
+        echo "État : " . $this->status->value . PHP_EOL;
 
         echo "Créé par : " . $this->creator->getDisplayName() . PHP_EOL;
 
@@ -113,9 +107,14 @@ class Ticket implements NotifiableInterface
         $this->priority = $newPriority;
     }
 
+    public function startProgress(): void
+    {
+        $this->status = TicketStatus::IN_PROGRESS;
+    }
+
     public function close(): void
     {
-        $this->status = "ferme";
+        $this->status = TicketStatus::CLOSED;
     }
 
     public function assignTo(Technician $technician): void
@@ -152,6 +151,6 @@ class Ticket implements NotifiableInterface
         ];
 
         return 'Le ticket #' . $this->id . ' "' . $this->title . '" est actuellement '
-            . $statusLabels[$this->status] . '.';
+            . $statusLabels[$this->status->value] . '.';
     }
 }

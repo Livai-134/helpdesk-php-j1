@@ -5,6 +5,7 @@ require_once __DIR__ . '/vendor/autoload.php';
 use App\Entities\User;
 use App\Entities\Client;
 use App\Entities\Ticket;
+use App\Entities\TicketStatus;
 
 echo "Bienvenue dans le projet Helpdesk !" . PHP_EOL . PHP_EOL;
 
@@ -16,7 +17,7 @@ $ticket1 = new Ticket(
     "Ordinateur ne démarre plus",
     "Le PC du bureau 12 reste sur un écran noir.",
     "haute",
-    "ouvert",
+    TicketStatus::OPEN,
     $livai
 );
 
@@ -25,7 +26,7 @@ $ticket2 = new Ticket(
     "Problème de connexion Wi-Fi",
     "Le Wi-Fi se coupe toutes les 5 minutes en salle de réunion.",
     "normale",
-    "ouvert",
+    TicketStatus::OPEN,
     $hange
 );
 
@@ -34,7 +35,7 @@ $ticket3 = new Ticket(
     "Accès à la messagerie impossible",
     "Message d'erreur à l'ouverture de la boîte mail.",
     "critique",
-    "ouvert",
+    TicketStatus::OPEN,
     $livai
 );
 

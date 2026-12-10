@@ -5,6 +5,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
 use App\Entities\User;
 use App\Entities\Client;
 use App\Entities\Ticket;
+use App\Entities\TicketStatus;
 
 $client = new Client(1, "Livai Ackerman", "livai.ackerman@helpdesk.test");
 
@@ -13,7 +14,7 @@ $ticket = new Ticket(
     "Problème imprimante",
     "L'imprimante du 2e étage n'imprime plus.",
     "normale",
-    "ouvert",
+    TicketStatus::OPEN,
     $client
 );
 

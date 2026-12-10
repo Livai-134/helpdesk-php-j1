@@ -54,6 +54,8 @@ php examples/demo_repository.php
 php examples/demo_service.php
 php examples/demo_controller.php
 php examples/demo_autoload.php
+php examples/demo_exception.php
+php examples/demo_enum.php
 ```
 
 Scripts de démonstration du Jour 2 :
@@ -93,6 +95,7 @@ helpdesk/
 |   |   |-- Technician.php
 |   |   |-- Ticket.php
 |   |   |-- Comment.php
+|   |   |-- TicketStatus.php        (enum des statuts)
 |   |-- Repositories/             (accès aux données)
 |   |   |-- TicketRepositoryInterface.php
 |   |   |-- InMemoryTicketRepository.php
@@ -104,6 +107,7 @@ helpdesk/
 |   |-- Interfaces/
 |   |   |-- NotifiableInterface.php
 |   |-- Exceptions/
+|   |   |-- TicketNotFoundException.php
 |-- examples/
 |-- tests/
 |-- docs/
@@ -136,6 +140,8 @@ Tous les fichiers de `src/` utilisent le namespace `App\...` qui correspond à l
 - **Service** : `TicketService` crée un ticket (titre et description obligatoires, statut `ouvert`, demandeur obligatoire), le consulte, le ferme (refus si déjà fermé) et le supprime (erreur si introuvable).
 - **Contrôleur** : `TicketController` appelle le service et renvoie un tableau avec `success` et le ticket, ou le message d'erreur.
 - **Autoloading** avec Composer (PSR-4) : plus besoin de `require` pour chaque classe.
+- **Exception personnalisée** : `TicketNotFoundException` (hérite de `RuntimeException`) est lancée par le service quand un ticket n'existe pas, avec le message « Ticket introuvable : identifiant 999. ». Le contrôleur l'attrape pour que l'application ne s'arrête pas.
+- **Enum** : `TicketStatus` (`OPEN`, `IN_PROGRESS`, `CLOSED`) remplace les chaînes de caractères pour le statut. Le ticket a une méthode `startProgress()` pour passer en cours.
 
 ## Choix de conception
 
@@ -171,12 +177,13 @@ Le détail des relations est expliqué dans `docs/relations-objets.md` et le dia
 - Pour tester l'autoloading, j'ai renommé temporairement le namespace de `Client.php` en `App\Entity` : PHP affiche `Class "App\Entity\User" not found` : `Client` cherche maintenant `User` dans le mauvais namespace, et le namespace ne correspond plus au dossier. J'ai remis `App\Entities` et tout refonctionne.
 - `composer` n'était pas reconnu dans le terminal après l'installation. J'ai utilisé `composer.phar` directement dans le projet (`php composer.phar dump-autoload`) et je l'ai ajouté au `.gitignore`.
 - Après avoir ajouté les namespaces, `InvalidArgumentException` n'était plus trouvée dans les entités : PHP la cherchait dans `App\Entities`. Il a fallu ajouter `use InvalidArgumentException;`.
+- Avec l'enum, il a fallu remplacer `"ouvert"` par `TicketStatus::OPEN` dans tous les tests et exemples, et afficher le statut avec `->value`.
 - Les anciens tests et exemples utilisaient des `require` vers `src/Entity/`. Je les ai remplacés par l'autoloader et des `use`.
 
 ## Limites connues
 
 - Les tickets sont stockés en mémoire : ils disparaissent à la fin du script (la base MySQL arrive au Jour 4).
-- Le statut est encore une chaîne de caractères (`ouvert`, `en_cours`, `ferme`).
+- La priorité est encore une chaîne de caractères (on pourrait aussi en faire une enum).
 - `displayNotification()` est une fonction et pas une classe, donc elle n'est pas chargée par l'autoloader et garde un `require_once`.
 
 ## Avancement du module

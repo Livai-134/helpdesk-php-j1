@@ -7,6 +7,7 @@ use App\Controllers\TicketController;
 use App\Entities\Client;
 use App\Repositories\InMemoryTicketRepository;
 use App\Services\TicketService;
+use App\Entities\TicketStatus;
 
 echo "===== Demo du controleur =====" . PHP_EOL;
 
@@ -36,7 +37,7 @@ verifier($result['success'] === false, "show(999) : " . ($result['error'] ?? '')
 
 // 6. Fermer un ticket depuis le controleur
 $result = $controller->close(1);
-verifier($result['success'] && $result['ticket']->getStatus() === 'ferme', "close(1) ferme le ticket");
+verifier($result['success'] && $result['ticket']->getStatus() === TicketStatus::CLOSED, "close(1) ferme le ticket");
 
 // 7. Les regles metier restent appliquees (pas de double fermeture)
 $result = $controller->close(1);

@@ -17,7 +17,7 @@ $controller = new TicketController($service);
 function afficherListe(array $tickets): void
 {
     foreach ($tickets as $ticket) {
-        echo "  #" . $ticket->getId() . " " . $ticket->getTitle() . " - " . $ticket->getStatus() . PHP_EOL;
+        echo "  #" . $ticket->getId() . " " . $ticket->getTitle() . " - " . $ticket->getStatus()->value . PHP_EOL;
     }
 }
 

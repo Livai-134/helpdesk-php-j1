@@ -8,6 +8,7 @@ use App\Entities\Client;
 use App\Entities\Technician;
 use App\Entities\Ticket;
 use App\Entities\Comment;
+use App\Entities\TicketStatus;
 
 echo "===== Démonstration du polymorphisme =====" . PHP_EOL . PHP_EOL;
 
@@ -15,8 +16,8 @@ $client = new Client(1, "Livai Ackerman", "livai.ackerman@helpdesk.test");
 $hange = new Client(2, "Hange Zoe", "hange.zoe@helpdesk.test");
 $technician = new Technician(3, "Erwin Smith", "erwin.smith@helpdesk.test", "Réseau");
 
-$ticket1 = new Ticket(12, "Connexion impossible", "Le poste ne trouve pas le réseau.", "haute", "ouvert", $client);
-$ticket2 = new Ticket(13, "Imprimante bloquée", "Bourrage papier au 2e étage.", "basse", "en_cours", $hange);
+$ticket1 = new Ticket(12, "Connexion impossible", "Le poste ne trouve pas le réseau.", "haute", TicketStatus::OPEN, $client);
+$ticket2 = new Ticket(13, "Imprimante bloquée", "Bourrage papier au 2e étage.", "basse", TicketStatus::IN_PROGRESS, $hange);
 $comment = new Comment(1, $ticket1, $technician, "Je regarde le switch de l'étage.");
 $ticket1->addComment($comment);
 

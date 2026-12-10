@@ -7,6 +7,7 @@ use App\Entities\Client;
 use App\Entities\Technician;
 use App\Entities\Ticket;
 use App\Entities\Comment;
+use App\Entities\TicketStatus;
 
 echo "===== Démonstration des relations entre objets =====" . PHP_EOL . PHP_EOL;
 
@@ -22,7 +23,7 @@ $ticket = new Ticket(
     "Ordinateur ne démarre plus",
     "Le PC du bureau 12 reste sur un écran noir.",
     "haute",
-    "ouvert",
+    TicketStatus::OPEN,
     $client
 );
 

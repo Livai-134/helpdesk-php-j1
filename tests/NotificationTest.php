@@ -10,12 +10,13 @@ use App\Entities\Technician;
 use App\Entities\Ticket;
 use App\Entities\Comment;
 use App\Interfaces\NotifiableInterface;
+use App\Entities\TicketStatus;
 
 echo "===== Tests de l'interface et du polymorphisme =====" . PHP_EOL;
 
 $client = new Client(1, "Livai Ackerman", "livai.ackerman@helpdesk.test");
 $technician = new Technician(2, "Erwin Smith", "erwin.smith@helpdesk.test", "Réseau");
-$ticket = new Ticket(12, "Connexion impossible", "Le poste ne trouve pas le réseau.", "normale", "ouvert", $client);
+$ticket = new Ticket(12, "Connexion impossible", "Le poste ne trouve pas le réseau.", "normale", TicketStatus::OPEN, $client);
 $comment = new Comment(1, $ticket, $technician, "Je regarde le switch de l'étage.");
 
 // 1 et 2. Les deux classes implémentent l'interface

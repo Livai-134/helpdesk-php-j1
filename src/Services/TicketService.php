@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Entities\Ticket;
+use App\Entities\TicketStatus;
 use App\Entities\User;
 use App\Exceptions\TicketNotFoundException;
 use App\Repositories\TicketRepositoryInterface;
@@ -36,7 +37,7 @@ class TicketService
             trim($title),
             trim($description),
             $priority,
-            'ouvert',
+            TicketStatus::OPEN,
             $requester
         );
 
@@ -63,7 +64,7 @@ class TicketService
     {
         $ticket = $this->getTicket($id);
 
-        if ($ticket->getStatus() === 'ferme') {
+        if ($ticket->getStatus() === TicketStatus::CLOSED) {
             throw new RuntimeException('Le ticket ' . $id . ' est deja ferme.');
         }
 

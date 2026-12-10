@@ -5,6 +5,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
 use App\Entities\User;
 use App\Entities\Client;
 use App\Entities\Ticket;
+use App\Entities\TicketStatus;
 
 $client = new Client(1, "Livai Ackerman", "livai.ackerman@helpdesk.test");
 
@@ -13,7 +14,7 @@ $ticket1 = new Ticket(
     "Ordinateur ne démarre plus",
     "Le PC du bureau 12 reste sur un écran noir.",
     "haute",
-    "ouvert",
+    TicketStatus::OPEN,
     $client
 );
 
@@ -22,7 +23,7 @@ $ticket2 = new Ticket(
     "Impossible d'accéder à la messagerie",
     "Outlook affiche une erreur de mot de passe.",
     "normale",
-    "en_cours",
+    TicketStatus::IN_PROGRESS,
     $client
 );
 
