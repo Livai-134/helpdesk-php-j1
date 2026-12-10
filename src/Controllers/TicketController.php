@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Entities\User;
+use App\Exceptions\TicketNotFoundException;
 use App\Services\TicketService;
 use InvalidArgumentException;
 use RuntimeException;
@@ -27,7 +28,7 @@ class TicketController
             $ticket = $this->ticketService->getTicket($id);
 
             return ['success' => true, 'ticket' => $ticket];
-        } catch (RuntimeException $e) {
+        } catch (TicketNotFoundException $e) {
             return ['success' => false, 'error' => $e->getMessage()];
         }
     }
@@ -51,7 +52,10 @@ class TicketController
             $ticket = $this->ticketService->closeTicket($id);
 
             return ['success' => true, 'ticket' => $ticket];
+        } catch (TicketNotFoundException $e) {
+            return ['success' => false, 'error' => $e->getMessage()];
         } catch (RuntimeException $e) {
+            // Erreur metier : par exemple ticket deja ferme
             return ['success' => false, 'error' => $e->getMessage()];
         }
     }

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Entities\Ticket;
 use App\Entities\User;
+use App\Exceptions\TicketNotFoundException;
 use App\Repositories\TicketRepositoryInterface;
 use InvalidArgumentException;
 use RuntimeException;
@@ -47,7 +48,7 @@ class TicketService
         $ticket = $this->repository->findById($id);
 
         if ($ticket === null) {
-            throw new RuntimeException('Ticket introuvable : identifiant ' . $id . '.');
+            throw new TicketNotFoundException($id);
         }
 
         return $ticket;
@@ -76,7 +77,7 @@ class TicketService
         $deleted = $this->repository->delete($id);
 
         if (!$deleted) {
-            throw new RuntimeException('Impossible de supprimer : le ticket ' . $id . " n'existe pas.");
+            throw new TicketNotFoundException($id);
         }
     }
 
