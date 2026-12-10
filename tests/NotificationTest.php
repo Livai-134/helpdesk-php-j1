@@ -1,12 +1,15 @@
 <?php
 
+require_once __DIR__ . '/../vendor/autoload.php';
 require_once __DIR__ . '/outils.php';
-require_once __DIR__ . '/../src/Entity/User.php';
-require_once __DIR__ . '/../src/Entity/Client.php';
-require_once __DIR__ . '/../src/Entity/Technician.php';
-require_once __DIR__ . '/../src/Entity/Ticket.php';
-require_once __DIR__ . '/../src/Entity/Comment.php';
-require_once __DIR__ . '/../src/Service/displayNotification.php';
+require_once __DIR__ . '/../src/Services/displayNotification.php';
+
+use App\Entities\User;
+use App\Entities\Client;
+use App\Entities\Technician;
+use App\Entities\Ticket;
+use App\Entities\Comment;
+use App\Interfaces\NotifiableInterface;
 
 echo "===== Tests de l'interface et du polymorphisme =====" . PHP_EOL;
 

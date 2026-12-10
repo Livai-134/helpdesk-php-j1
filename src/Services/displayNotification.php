@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__ . '/../Contract/NotifiableInterface.php';
+use App\Interfaces\NotifiableInterface;
 
 function displayNotification(NotifiableInterface $item): void
 {

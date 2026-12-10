@@ -1,6 +1,9 @@
 <?php
 
-require_once __DIR__ . '/../Contract/NotifiableInterface.php';
+namespace App\Entities;
+
+use App\Interfaces\NotifiableInterface;
+use InvalidArgumentException;
 
 class Ticket implements NotifiableInterface
 {

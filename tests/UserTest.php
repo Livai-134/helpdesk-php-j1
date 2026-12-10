@@ -1,9 +1,11 @@
 <?php
 
+require_once __DIR__ . '/../vendor/autoload.php';
 require_once __DIR__ . '/outils.php';
-require_once __DIR__ . '/../src/Entity/User.php';
-require_once __DIR__ . '/../src/Entity/Client.php';
-require_once __DIR__ . '/../src/Entity/Technician.php';
+
+use App\Entities\User;
+use App\Entities\Client;
+use App\Entities\Technician;
 
 echo "===== Tests de l'héritage =====" . PHP_EOL;
 

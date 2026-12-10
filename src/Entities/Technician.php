@@ -1,5 +1,9 @@
 <?php
 
+namespace App\Entities;
+
+use InvalidArgumentException;
+
 class Technician extends User
 {
     private string $speciality;

@@ -1,8 +1,10 @@
 <?php
 
-require_once __DIR__ . '/../src/Entity/User.php';
-require_once __DIR__ . '/../src/Entity/Client.php';
-require_once __DIR__ . '/../src/Entity/Technician.php';
+require_once __DIR__ . '/../vendor/autoload.php';
+
+use App\Entities\User;
+use App\Entities\Client;
+use App\Entities\Technician;
 
 echo "===== Démonstration de l'héritage =====" . PHP_EOL . PHP_EOL;
 

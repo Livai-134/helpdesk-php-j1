@@ -1,10 +1,12 @@
 <?php
 
-require_once __DIR__ . '/../src/Entity/User.php';
-require_once __DIR__ . '/../src/Entity/Client.php';
-require_once __DIR__ . '/../src/Entity/Technician.php';
-require_once __DIR__ . '/../src/Entity/Ticket.php';
-require_once __DIR__ . '/../src/Entity/Comment.php';
+require_once __DIR__ . '/../vendor/autoload.php';
+
+use App\Entities\User;
+use App\Entities\Client;
+use App\Entities\Technician;
+use App\Entities\Ticket;
+use App\Entities\Comment;
 
 echo "===== Démonstration des relations entre objets =====" . PHP_EOL . PHP_EOL;
 

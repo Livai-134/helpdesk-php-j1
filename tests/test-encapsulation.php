@@ -1,8 +1,10 @@
 <?php
 
-require_once __DIR__ . '/../src/Entity/User.php';
-require_once __DIR__ . '/../src/Entity/Client.php';
-require_once __DIR__ . '/../src/Entity/Ticket.php';
+require_once __DIR__ . '/../vendor/autoload.php';
+
+use App\Entities\User;
+use App\Entities\Client;
+use App\Entities\Ticket;
 
 $client = new Client(1, "Livai Ackerman", "livai.ackerman@helpdesk.test");
 
