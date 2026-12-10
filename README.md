@@ -19,15 +19,40 @@ Il n'y a pas encore de base de données : les objets sont créés directement da
 ## Prérequis
 
 - PHP 8.4 (version utilisée : PHP 8.4.28, celle de WampServer)
+- Composer (pour l'autoloading)
 - Un terminal (PowerShell)
 - Git
 
+## Installation
+
+Après avoir cloné le dépôt, il faut générer l'autoloader de Composer (le dossier `vendor/` n'est pas versionné) :
+
+```
+composer dump-autoload
+```
+
+(ou `php composer.phar dump-autoload` si Composer n'est pas dans le PATH)
+
 ## Lancer le projet
 
-Depuis le dossier du projet :
+Scénario complet du Jour 3 (architecture en couches) :
+
+```
+php public/index.php
+```
+
+Ancienne démo des Jours 1 et 2 :
 
 ```
 php index.php
+```
+
+Démos des différentes couches (Jour 3) :
+
+```
+php examples/demo_repository.php
+php examples/demo_service.php
+php examples/demo_controller.php
 ```
 
 Scripts de démonstration du Jour 2 :
@@ -58,38 +83,35 @@ php tests/test-encapsulation.php
 
 ```
 helpdesk/
+|-- public/
+|   |-- index.php                 (point d'entrée du Jour 3)
 |-- src/
-|   |-- Entity/
+|   |-- Entities/                 (objets métier)
 |   |   |-- User.php
 |   |   |-- Client.php
 |   |   |-- Technician.php
 |   |   |-- Ticket.php
 |   |   |-- Comment.php
-|   |-- Contract/
+|   |-- Repositories/             (accès aux données)
+|   |   |-- TicketRepositoryInterface.php
+|   |   |-- InMemoryTicketRepository.php
+|   |-- Services/                 (règles métier)
+|   |   |-- TicketService.php
+|   |   |-- displayNotification.php
+|   |-- Controllers/              (coordination)
+|   |   |-- TicketController.php
+|   |-- Interfaces/
 |   |   |-- NotifiableInterface.php
-|   |-- Service/
-|       |-- displayNotification.php
+|   |-- Exceptions/
 |-- examples/
-|   |-- demo_relations.php
-|   |-- demo_inheritance.php
-|   |-- demo_polymorphism.php
 |-- tests/
-|   |-- outils.php
-|   |-- TicketTest.php
-|   |-- UserTest.php
-|   |-- NotificationTest.php
-|   |-- test-ticket.php
-|   |-- test-methods.php
-|   |-- test-encapsulation.php
 |-- docs/
-|   |-- modelisation.md
-|   |-- diagramme-classes.md
-|   |-- relations-objets.md
-|   |-- bilan-j1.md
-|   |-- bilan-jour-2.md
+|-- composer.json
 |-- index.php
 |-- README.md
 ```
+
+Tous les fichiers de `src/` utilisent le namespace `App\...` qui correspond à leur dossier (PSR-4), par exemple `App\Services\TicketService` dans `src/Services/TicketService.php`.
 
 ## Fonctionnalités
 
@@ -106,6 +128,14 @@ helpdesk/
 - **Interface** : `NotifiableInterface` impose la méthode `getNotificationMessage()`. Elle est implémentée par `Ticket` et `Comment`.
 - **Polymorphisme** : la fonction `displayNotification()` accepte n'importe quel objet `NotifiableInterface` et affiche son message, sans savoir s'il s'agit d'un ticket ou d'un commentaire.
 
+### Jour 3
+
+- **Architecture en couches** : Entities (objets métier), Repositories (stockage), Services (règles métier), Controllers (coordination).
+- **Repository en mémoire** : `InMemoryTicketRepository` range les tickets dans un tableau `[id => Ticket]` et implémente `TicketRepositoryInterface` (`save`, `findById`, `findAll`, `delete`).
+- **Service** : `TicketService` crée un ticket (titre et description obligatoires, statut `ouvert`, demandeur obligatoire), le consulte, le ferme (refus si déjà fermé) et le supprime (erreur si introuvable).
+- **Contrôleur** : `TicketController` appelle le service et renvoie un tableau avec `success` et le ticket, ou le message d'erreur.
+- **Autoloading** avec Composer (PSR-4) : plus besoin de `require` pour chaque classe.
+
 ## Choix de conception
 
 - **`Utilisateur` renommé en `User`** pour suivre les noms demandés au Jour 2. Le prénom et le nom sont regroupés dans une seule propriété `name` (par exemple « Livai Ackerman »), comme dans l'énoncé.
@@ -116,6 +146,9 @@ helpdesk/
 - **Les commentaires** sont un tableau initialisé à `[]`. Un commentaire connaît son ticket pour pouvoir indiquer son numéro dans la notification.
 - **Les valeurs de priorité et d'état restent en français** (basse, normale, haute, critique / ouvert, en_cours, ferme), comme au Jour 1.
 - **Les tests utilisent une fonction `verifier()`** plutôt que `assert()`, car les assertions PHP peuvent être désactivées selon la configuration.
+
+- **Jour 3 : le service dépend de l'interface** `TicketRepositoryInterface` et pas directement du repository en mémoire, pour pouvoir le remplacer par un repository MySQL au Jour 4 sans toucher au service.
+- **L'id d'un nouveau ticket** est calculé par le service (plus grand id existant + 1), car pour l'instant il n'y a pas de base de données pour le générer.
 
 Le détail des relations est expliqué dans `docs/relations-objets.md` et le diagramme dans `docs/diagramme-classes.md`.
 
@@ -132,11 +165,23 @@ Le détail des relations est expliqué dans `docs/relations-objets.md` et le dia
 - Quand le créateur est devenu obligatoire dans `Ticket`, les tests du Jour 1 ne fonctionnaient plus car ils créaient des tickets sans créateur. J'ai ajouté un client dans chacun d'eux.
 - Une classe qui fait `implements NotifiableInterface` a besoin que l'interface soit déjà chargée. J'ai donc mis un `require_once` vers l'interface en haut de `Ticket.php` et `Comment.php`.
 
+### Jour 3
+
+- `composer` n'était pas reconnu dans le terminal après l'installation. J'ai utilisé `composer.phar` directement dans le projet (`php composer.phar dump-autoload`) et je l'ai ajouté au `.gitignore`.
+- Après avoir ajouté les namespaces, `InvalidArgumentException` n'était plus trouvée dans les entités : PHP la cherchait dans `App\Entities`. Il a fallu ajouter `use InvalidArgumentException;`.
+- Les anciens tests et exemples utilisaient des `require` vers `src/Entity/`. Je les ai remplacés par l'autoloader et des `use`.
+
+## Limites connues
+
+- Les tickets sont stockés en mémoire : ils disparaissent à la fin du script (la base MySQL arrive au Jour 4).
+- Le statut est encore une chaîne de caractères (`ouvert`, `en_cours`, `ferme`).
+- `displayNotification()` est une fonction et pas une classe, donc elle n'est pas chargée par l'autoloader et garde un `require_once`.
+
 ## Avancement du module
 
 - [x] Jour 1 : classes, objets, propriétés et méthodes
 - [x] Jour 2 : relations, héritage, interfaces et polymorphisme
-- [ ] Jour 3 : namespaces, autoloading et Composer
+- [x] Jour 3 : architecture en couches, namespaces, autoloading et Composer
 - [ ] Jour 4 : MySQL, PDO, repositories et sécurisation
 - [ ] Jour 5 : tests, livraison et soutenance
 
