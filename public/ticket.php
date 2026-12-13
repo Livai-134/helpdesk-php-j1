@@ -42,8 +42,8 @@ require __DIR__ . '/../templates/header.php';
             <p><?= nl2br(e($ticket->getDescription())) ?></p>
 
             <p>
-                Priorité : <strong><?= e($ticket->getPriority()) ?></strong><br>
-                Statut : <span class="badge text-bg-secondary"><?= e($ticket->getStatus()->value) ?></span>
+                Priorité : <?= priorityBadge($ticket->getPriority()) ?><br>
+                Statut : <?= statusBadge($ticket->getStatus()) ?>
             </p>
 
             <?php if ($currentUser['role'] === 'technician' || $currentUser['role'] === 'admin'): ?>

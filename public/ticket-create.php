@@ -32,9 +32,16 @@ $result = $ticketController->create(
 );
 
 if ($result['success']) {
+    $_SESSION['flash_message'] = 'Ticket créé avec succès.';
     header('Location: ticket.php?id=' . $result['ticket']->getId());
 } else {
+    // On garde ce que l'utilisateur a tapé pour qu'il n'ait pas tout à ressaisir
     $_SESSION['flash_error'] = $result['error'];
+    $_SESSION['old'] = [
+        'title' => postValue('title'),
+        'description' => postValue('description'),
+        'priority' => postValue('priority'),
+    ];
     header('Location: tickets.php');
 }
 exit;

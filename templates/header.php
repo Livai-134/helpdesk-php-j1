@@ -11,6 +11,7 @@
     <div class="container">
         <a class="navbar-brand" href="tickets.php">Helpdesk</a>
         <?php if (isset($currentUser)): ?>
+            <a class="nav-link text-white me-auto" href="tickets.php">Liste des tickets</a>
             <form method="POST" action="logout.php" class="d-flex align-items-center gap-3">
                 <span class="text-white">
                     <?= e($currentUser['firstname'] . ' ' . $currentUser['lastname']) ?>

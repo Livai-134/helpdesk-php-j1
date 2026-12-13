@@ -4,6 +4,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
 
 use App\Controllers\TicketController;
 use App\Database\Database;
+use App\Entities\TicketStatus;
 use App\Repositories\TicketRepository;
 use App\Repositories\UserRepository;
 use App\Security\Auth;
@@ -34,6 +35,35 @@ function postValue(string $key): string
     $value = $_POST[$key] ?? '';
 
     return is_string($value) ? $value : '';
+}
+
+// Badge Bootstrap d'un statut : la couleur aide, mais le texte reste toujours affiché
+function statusBadge(TicketStatus $status): string
+{
+    $badges = [
+        'ouvert' => ['Ouvert', 'text-bg-primary'],
+        'en_cours' => ['En cours', 'text-bg-warning'],
+        'ferme' => ['Fermé', 'text-bg-success'],
+    ];
+
+    [$label, $class] = $badges[$status->value];
+
+    return '<span class="badge ' . $class . '">' . e($label) . '</span>';
+}
+
+// Badge Bootstrap d'une priorité
+function priorityBadge(string $priority): string
+{
+    $badges = [
+        'basse' => ['Basse', 'text-bg-secondary'],
+        'normale' => ['Normale', 'text-bg-info'],
+        'haute' => ['Haute', 'text-bg-warning'],
+        'critique' => ['Critique', 'text-bg-danger'],
+    ];
+
+    [$label, $class] = $badges[$priority] ?? [$priority, 'text-bg-light'];
+
+    return '<span class="badge ' . $class . '">' . e($label) . '</span>';
 }
 
 // Assemblage des couches, une seule fois pour toutes les pages

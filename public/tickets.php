@@ -8,9 +8,12 @@ use App\Security\Csrf;
 $currentUser = Auth::requireLogin();
 $tickets = $ticketController->listFor($currentUser);
 
-// Message laissé par la page de création en cas d'erreur
+// Message et valeurs laissés par la page de création en cas d'erreur (affichés une seule fois)
 $error = $_SESSION['flash_error'] ?? null;
-unset($_SESSION['flash_error']);
+$old = $_SESSION['old'] ?? ['title' => '', 'description' => '', 'priority' => 'normale'];
+unset($_SESSION['flash_error'], $_SESSION['old']);
+
+$priorities = ['basse' => 'Basse', 'normale' => 'Normale', 'haute' => 'Haute', 'critique' => 'Critique'];
 
 require __DIR__ . '/../templates/header.php';
 ?>
@@ -20,7 +23,8 @@ require __DIR__ . '/../templates/header.php';
             <?= $currentUser['role'] === 'user' ? 'Mes tickets' : 'Tous les tickets' ?>
         </h1>
 
-        <table class="table table-striped bg-white shadow-sm">
+        <div class="table-responsive">
+        <table class="table table-striped table-hover bg-white shadow-sm align-middle">
             <thead>
                 <tr>
                     <th>#</th>
@@ -35,8 +39,8 @@ require __DIR__ . '/../templates/header.php';
                     <tr>
                         <td><?= $ticket->getId() ?></td>
                         <td><a href="ticket.php?id=<?= $ticket->getId() ?>"><?= e($ticket->getTitle()) ?></a></td>
-                        <td><?= e($ticket->getPriority()) ?></td>
-                        <td><span class="badge text-bg-secondary"><?= e($ticket->getStatus()->value) ?></span></td>
+                        <td><?= priorityBadge($ticket->getPriority()) ?></td>
+                        <td><?= statusBadge($ticket->getStatus()) ?></td>
                         <td><?= e($ticket->getCreator()->getName()) ?></td>
                     </tr>
                 <?php endforeach; ?>
@@ -46,6 +50,7 @@ require __DIR__ . '/../templates/header.php';
                 <?php endif; ?>
             </tbody>
         </table>
+        </div>
     </div>
 
     <div class="col-lg-4">
@@ -62,21 +67,20 @@ require __DIR__ . '/../templates/header.php';
 
                     <div class="mb-3">
                         <label class="form-label" for="title">Titre</label>
-                        <input class="form-control" id="title" name="title" required maxlength="180">
+                        <input class="form-control" id="title" name="title" required maxlength="180" value="<?= e($old['title']) ?>">
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label" for="description">Description</label>
-                        <textarea class="form-control" id="description" name="description" rows="4" required minlength="10"></textarea>
+                        <textarea class="form-control" id="description" name="description" rows="4" required minlength="10"><?= e($old['description']) ?></textarea>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label" for="priority">Priorité</label>
                         <select class="form-select" id="priority" name="priority">
-                            <option value="basse">Basse</option>
-                            <option value="normale" selected>Normale</option>
-                            <option value="haute">Haute</option>
-                            <option value="critique">Critique</option>
+                            <?php foreach ($priorities as $value => $label): ?>
+                                <option value="<?= e($value) ?>" <?= $old['priority'] === $value ? 'selected' : '' ?>><?= e($label) ?></option>
+                            <?php endforeach; ?>
                         </select>
                     </div>
 
