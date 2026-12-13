@@ -133,9 +133,9 @@ Créés par `database/seed.php`, tous avec le mot de passe `Helpdesk123!` (stock
 | E-mail | Rôle |
 |---|---|
 | livai.ackerman@helpdesk.test | user (client) |
-| hange.zoe@helpdesk.test | user (client) |
+| eren.jaeger@helpdesk.test | user (client) |
 | erwin.smith@helpdesk.test | technician (Réseau) |
-| dot.pixis@helpdesk.test | admin |
+| mikasa.ackerman@helpdesk.test | admin |
 
 ## Tests et recette
 
