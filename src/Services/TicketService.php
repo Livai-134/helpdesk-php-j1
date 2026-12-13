@@ -7,13 +7,15 @@ use App\Entities\TicketStatus;
 use App\Entities\User;
 use App\Exceptions\TicketNotFoundException;
 use App\Repositories\TicketRepositoryInterface;
+use App\Repositories\UserRepository;
 use InvalidArgumentException;
 use RuntimeException;
 
 class TicketService
 {
     public function __construct(
-        private TicketRepositoryInterface $repository
+        private TicketRepositoryInterface $repository,
+        private ?UserRepository $users = null
     ) {
     }
 
@@ -27,13 +29,24 @@ class TicketService
             throw new InvalidArgumentException('Le titre du ticket est obligatoire.');
         }
 
-        if (trim($description) === '') {
-            throw new InvalidArgumentException('La description du ticket est obligatoire.');
+        if (mb_strlen(trim($description)) < 10) {
+            throw new InvalidArgumentException('La description doit contenir au moins 10 caracteres.');
         }
 
-        // Un nouveau ticket est toujours ouvert au depart
+        $allowedPriorities = ['basse', 'normale', 'haute', 'critique'];
+
+        if (!in_array($priority, $allowedPriorities, true)) {
+            throw new InvalidArgumentException('Priorite invalide.');
+        }
+
+        // Avec la base de donnees, l'auteur doit exister dans la table users
+        if ($this->users !== null && $this->users->findById($requester->getId()) === null) {
+            throw new InvalidArgumentException('Utilisateur inconnu.');
+        }
+
+        // Un nouveau ticket est toujours ouvert au depart. L'id 0 sera remplace par celui du repository.
         $ticket = new Ticket(
-            $this->nextId(),
+            0,
             trim($title),
             trim($description),
             $priority,
@@ -60,6 +73,30 @@ class TicketService
         return $this->repository->findAll();
     }
 
+    public function getTicketsForUser(int $userId): array
+    {
+        return $this->repository->findByUserId($userId);
+    }
+
+    public function changeStatus(int $id, TicketStatus $newStatus): Ticket
+    {
+        $ticket = $this->getTicket($id);
+
+        if ($ticket->getStatus() === TicketStatus::CLOSED) {
+            throw new RuntimeException('Le ticket ' . $id . ' est ferme, son statut ne peut plus changer.');
+        }
+
+        if ($newStatus === TicketStatus::IN_PROGRESS) {
+            $ticket->startProgress();
+        } elseif ($newStatus === TicketStatus::CLOSED) {
+            $ticket->close();
+        } else {
+            throw new InvalidArgumentException('Un ticket ne peut pas revenir au statut ouvert.');
+        }
+
+        return $this->repository->save($ticket);
+    }
+
     public function closeTicket(int $id): Ticket
     {
         $ticket = $this->getTicket($id);
@@ -80,19 +117,5 @@ class TicketService
         if (!$deleted) {
             throw new TicketNotFoundException($id);
         }
-    }
-
-    // Le prochain id = le plus grand id deja utilise + 1
-    private function nextId(): int
-    {
-        $maxId = 0;
-
-        foreach ($this->repository->findAll() as $ticket) {
-            if ($ticket->getId() > $maxId) {
-                $maxId = $ticket->getId();
-            }
-        }
-
-        return $maxId + 1;
     }
 }
