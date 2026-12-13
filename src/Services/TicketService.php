@@ -78,6 +78,31 @@ class TicketService
         return $this->repository->findByUserId($userId);
     }
 
+    // Règle des droits : un utilisateur voit ses propres tickets, un technicien ou un admin les voit tous
+    public function canAccess(Ticket $ticket, int $userId, string $role): bool
+    {
+        if ($role === 'technician' || $role === 'admin') {
+            return true;
+        }
+
+        return $ticket->getCreator()->getId() === $userId;
+    }
+
+    public function getTicketsVisibleBy(int $userId, string $role): array
+    {
+        if ($role === 'technician' || $role === 'admin') {
+            return $this->getAllTickets();
+        }
+
+        return $this->getTicketsForUser($userId);
+    }
+
+    // Seuls les techniciens et les administrateurs font avancer le statut d'un ticket
+    public function canChangeStatus(string $role): bool
+    {
+        return $role === 'technician' || $role === 'admin';
+    }
+
     public function changeStatus(int $id, TicketStatus $newStatus): Ticket
     {
         $ticket = $this->getTicket($id);
