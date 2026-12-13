@@ -4,6 +4,7 @@ namespace App\Entities;
 
 use App\Interfaces\NotifiableInterface;
 use InvalidArgumentException;
+use LogicException;
 
 class Ticket implements NotifiableInterface
 {
@@ -35,6 +36,16 @@ class Ticket implements NotifiableInterface
     public function getId(): int
     {
         return $this->id;
+    }
+
+    // Utilisée par le repository quand MySQL a généré l'identifiant du ticket
+    public function assignId(int $id): void
+    {
+        if ($this->id !== 0) {
+            throw new LogicException('Ce ticket a deja un identifiant.');
+        }
+
+        $this->id = $id;
     }
 
     public function getTitle(): string

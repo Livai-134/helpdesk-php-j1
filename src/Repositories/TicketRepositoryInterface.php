@@ -12,5 +12,7 @@ interface TicketRepositoryInterface
 
     public function findAll(): array;
 
+    public function findByUserId(int $userId): array;
+
     public function delete(int $id): bool;
 }
