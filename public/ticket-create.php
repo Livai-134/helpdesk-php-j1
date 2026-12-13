@@ -17,6 +17,13 @@ Csrf::check();
 // Le demandeur est toujours l'utilisateur connecté, jamais une valeur envoyée par le formulaire
 $requester = $userRepository->findById($currentUser['id']);
 
+// L'utilisateur de la session n'existe plus dans la base (compte supprimé ou base réinitialisée)
+if ($requester === null) {
+    Auth::logout();
+    header('Location: login.php');
+    exit;
+}
+
 $result = $ticketController->create(
     postValue('title'),
     postValue('description'),
