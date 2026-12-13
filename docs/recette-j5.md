@@ -51,3 +51,30 @@ Statuts possibles : PASS (conforme), FAIL (anomalie), BLOCKED (impossible à tes
 - **Attendu** : la session est fermée et l'utilisateur revient à la page de connexion.
 - **Couche responsable** : page `ticket-create.php` (coordination de la requête).
 - **Priorité** : moyenne (cas rare, mais erreur brute affichée).
+
+## Corrections
+
+| Anomalie | Correction | Commit |
+|---|---|---|
+| AN-01 | `public/index.php` devient la page d'accueil : redirection vers `tickets.php` si l'utilisateur est connecté, sinon vers `login.php`. L'ancien scénario du Jour 3 est conservé dans `examples/demo_jour3.php`. | `5403e13` |
+| AN-02 | Dans `config/bootstrap.php` : `display_errors` désactivé et gestionnaire d'exceptions global (`set_exception_handler`). Le détail part dans le journal avec `error_log()`, l'utilisateur voit la page `templates/error.php` (« Service momentanément indisponible », code HTTP 500). | `9d82364` |
+| AN-03 | Dans `ticket-create.php` : si l'utilisateur de la session n'existe plus en base, la session est fermée et l'utilisateur est renvoyé vers `login.php`. | `97aa77e` |
+
+## Recette après corrections (non-régression)
+
+Rejouée sur la version qui contient les corrections et la nouvelle interface (commit `afd2350`), base remise à zéro avec `seed.php`.
+
+| ID | Résultat observé | Statut |
+|---|---|---|
+| REC-01 | `/helpdesk/public/` redirige vers `login.php` (non connecté) ou `tickets.php` (connecté) | PASS |
+| REC-02 | Les 2 tickets de Livai sont affichés, avec badges de priorité et de statut | PASS |
+| REC-03 | Ticket « Recette finale clavier » créé, message « Ticket créé avec succès. », vérifié en base (priorité `haute`, statut `ouvert`) | PASS |
+| REC-04 | Les 3 cas invalides sont refusés avec leur message, 4 tickets en base avant et après. Les valeurs saisies restent dans le formulaire | PASS |
+| REC-05 | Le détail affiche le bon ticket | PASS |
+| REC-06 | `id=99999` et `id=abc` : code 404 et message « Ticket introuvable. » | PASS |
+| REC-07 | Client refusé, technicien : en cours puis fermé, statut `ferme` en base | PASS |
+| REC-08 | Sans session : redirection vers la connexion. Livai sur le ticket d'Hange : 403 | PASS |
+| REC-09 | Testé en mettant un port fermé (`DB_PORT=3399`) dans le `.env` d'une copie du projet : page « Service momentanément indisponible », code 500, aucun chemin ni détail technique | PASS |
+| REC-10 | Après `seed.php`, la création renvoie vers `login.php` sans erreur | PASS |
+
+Bilan : 10 scénarios sur 10 en PASS. Les tests en ligne de commande (`tests/`) passent aussi tous.

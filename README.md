@@ -1,49 +1,88 @@
 # Helpdesk
 
-Projet POO avec PHP 8 - IPSSI Montpellier
+Application de gestion des tickets informatiques - Projet POO avec PHP 8 - IPSSI Montpellier
 
 ## Présentation
 
-Le Helpdesk est une application interne de gestion des incidents informatiques. Un client signale un problème (ordinateur en panne, Wi-Fi, messagerie...), un ticket est créé, un technicien le prend en charge, des commentaires sont échangés, puis le ticket est fermé.
+Le Helpdesk est une application interne de gestion des incidents informatiques. Un collaborateur signale un problème (ordinateur en panne, Wi-Fi, messagerie...) en créant un ticket. Les techniciens consultent les demandes et font évoluer leur statut jusqu'à la fermeture.
 
-Depuis le Jour 4, les utilisateurs et les tickets sont enregistrés dans une base MySQL. Une interface web permet de se connecter, de consulter ses tickets et d'en créer de nouveaux.
+Le projet a été construit progressivement pendant les 5 jours du module : modèle objet (Jours 1 et 2), architecture en couches (Jour 3), base MySQL, authentification et sécurité (Jour 4), puis recette, corrections et livraison (Jour 5).
 
-## Organisation du dépôt (branches)
+## Fonctionnalités disponibles
 
-| Branche | Contenu |
-|---|---|
-| `j1` | Version figée à la fin du Jour 1 (classes et objets) |
-| `j2` | Travail du Jour 2 (relations, héritage, interfaces, polymorphisme) |
-| `j3` | Travail du Jour 3 (architecture en couches, Composer, enum) |
-| `j4` | Travail du Jour 4 (MySQL, PDO, CRUD, authentification, sécurité) |
-| `main` | Toujours la dernière version du projet |
+| Fonction | État | Vérification |
+|---|---|---|
+| Connexion et déconnexion | Fonctionnel | Recette REC-08, `tests/authentication.php` |
+| Liste des tickets (ses tickets pour un client, tous pour un technicien ou un admin) | Fonctionnel | REC-02 |
+| Création d'un ticket (titre, description, priorité) avec validation | Fonctionnel | REC-03, REC-04, `tests/ticket-service.php` |
+| Détail d'un ticket | Fonctionnel | REC-05, REC-06 |
+| Changement de statut (ouvert, en cours, fermé) par un technicien ou un admin | Fonctionnel | REC-07 |
+| Priorités (basse, normale, haute, critique) | Fonctionnel | REC-03, REC-04 |
+| Contrôle des droits côté serveur | Fonctionnel | REC-08, `tests/security.php` |
+| Données conservées dans MySQL | Fonctionnel | `tests/ticket-crud.php` |
+| Affectation d'un ticket à un technicien | Partiel : existe dans le modèle objet (`assignTo()`), pas enregistré en base ni dans l'interface | `tests/TicketTest.php` (en mémoire) |
+| Commentaires sur un ticket | Partiel : existe dans le modèle objet (`Comment`), pas enregistré en base ni dans l'interface | `tests/TicketTest.php` (en mémoire) |
+| Modification du titre et de la description depuis l'interface | Non réalisé (la méthode `update()` du repository existe et est testée) | `tests/ticket-crud.php` |
+| Recherche, filtres, pagination | Non réalisé | - |
+| Gestion des utilisateurs depuis l'interface | Non réalisé (comptes créés par `database/seed.php`) | - |
+
+### Droits par rôle
+
+| Action | user (client) | technician | admin |
+|---|---|---|---|
+| Voir ses propres tickets | oui | oui | oui |
+| Voir les tickets des autres | non (erreur 403) | oui | oui |
+| Créer un ticket | oui | oui | oui |
+| Changer le statut d'un ticket | non | oui | oui |
+
+## Technologies
+
+- PHP 8.4, programmation orientée objet sans framework
+- MySQL et PDO (requêtes préparées)
+- Composer pour l'autoloading PSR-4 (aucune bibliothèque externe)
+- Bootstrap 5.3 (chargé depuis un CDN)
+- Git et GitHub
 
 ## Prérequis
 
 - PHP 8.4 (version utilisée : PHP 8.4.28, celle de WampServer)
-- Extensions PHP `pdo` et `pdo_mysql` (vérification : `php -r "print_r(PDO::getAvailableDrivers());"` doit afficher `mysql`)
+- Extensions PHP `pdo` et `pdo_mysql`. Vérification : `php -r "print_r(PDO::getAvailableDrivers());"` doit afficher `mysql`
 - MySQL (version utilisée : MySQL 9.7.4 de WampServer, port 3306)
-- Composer (pour l'autoloading)
-- Un serveur web local : Apache de WampServer
-- Un terminal (PowerShell) et Git
+- Composer (ou le fichier `composer.phar`)
+- Un serveur web local : Apache de WampServer, ou le serveur intégré de PHP
+- Git
 
 ## Installation
 
-1. Cloner le dépôt dans `C:\wamp64\www\helpdesk`, puis générer l'autoloader de Composer (le dossier `vendor/` n'est pas versionné) :
+1. Cloner le dépôt dans le dossier web de WampServer :
 
 ```
-php composer.phar dump-autoload
+cd C:\wamp64\www
+git clone https://github.com/Livai-134/helpdesk-php-j1.git helpdesk
+cd helpdesk
 ```
 
-2. Démarrer WampServer (icône verte).
+2. Générer l'autoloader de Composer (le dossier `vendor/` n'est pas versionné) :
 
-3. Créer la base et les tables à partir de `database/schema.sql`, avec phpMyAdmin (onglet Importer) ou en ligne de commande :
+```
+composer dump-autoload
+```
+
+(ou `php composer.phar dump-autoload` si Composer n'est pas dans le PATH)
+
+3. Démarrer WampServer et attendre que l'icône soit verte.
+
+## Configuration de la base de données
+
+1. Créer la base et les tables avec `database/schema.sql`, soit avec phpMyAdmin (onglet Importer), soit en ligne de commande :
 
 ```
 C:\wamp64\bin\mysql\mysql9.7.4\bin\mysql.exe -u root < database/schema.sql
 ```
 
-4. Créer le fichier de configuration `.env` en copiant `.env.example`, puis adapter les valeurs si besoin. Le `.env` contient les vrais identifiants et n'est jamais envoyé sur GitHub (il est dans le `.gitignore`).
+Attention : le script commence par supprimer les tables `tickets` et `users` si elles existent. Il sert à repartir d'une base propre.
+
+2. Créer le fichier `.env` à la racine en copiant `.env.example`, puis adapter les valeurs à son installation. Le `.env` contient les vrais identifiants : il est dans le `.gitignore` et n'est jamais envoyé sur GitHub.
 
 ```
 DB_HOST=127.0.0.1
@@ -53,15 +92,43 @@ DB_USER=root
 DB_PASSWORD=
 ```
 
-5. Remplir la base avec les comptes et les tickets de test :
+3. Remplir la base avec les comptes et les tickets de démonstration (le script vide d'abord les deux tables) :
 
 ```
 php database/seed.php
 ```
 
-## Comptes de test
+4. Vérifier la connexion :
 
-Créés par `database/seed.php`, tous avec le mot de passe `Helpdesk123!` (stocké uniquement sous forme de hash) :
+```
+php tests/database-connection.php
+```
+
+Si la base n'est pas accessible, l'application affiche « Service momentanément indisponible », sans détail technique. Le détail est écrit dans le journal de PHP (`C:\wamp64\logs\php_error.log` avec WampServer).
+
+Le détail des tables, des clés et des contraintes est dans `docs/base-de-donnees.md`.
+
+## Lancement
+
+Avec WampServer démarré, ouvrir :
+
+```
+http://localhost/helpdesk/public/
+```
+
+La page d'accueil redirige vers la connexion, ou vers la liste des tickets si l'utilisateur est déjà connecté.
+
+Sans WampServer (MySQL doit quand même être démarré), avec le serveur intégré de PHP :
+
+```
+php -S localhost:8000 -t public
+```
+
+puis ouvrir `http://localhost:8000/`. Seul le dossier `public/` est accessible depuis le navigateur.
+
+## Comptes de démonstration (fictifs uniquement)
+
+Créés par `database/seed.php`, tous avec le mot de passe `Helpdesk123!` (stocké uniquement sous forme de hash dans la base) :
 
 | E-mail | Rôle |
 |---|---|
@@ -70,48 +137,15 @@ Créés par `database/seed.php`, tous avec le mot de passe `Helpdesk123!` (stock
 | erwin.smith@helpdesk.test | technician (Réseau) |
 | dot.pixis@helpdesk.test | admin |
 
-## Lancer le projet
+## Tests et recette
 
-Application web du Jour 4 (WampServer démarré) :
+**Recette du Jour 5** : 10 scénarios exécutés dans le navigateur, 3 anomalies trouvées puis corrigées, 10 sur 10 en PASS après correction. Détails dans `docs/recette-j5.md`.
 
-```
-http://localhost/helpdesk/public/login.php
-```
+**Revue de sécurité** : checklist en 8 points, tests et limites dans `docs/revue-securite-j5.md`.
 
-Scénario complet du Jour 3 (architecture en couches, en mémoire) :
+**Captures d'écran** des pages principales : dossier `docs/captures/`.
 
-```
-php public/index.php
-```
-
-Ancienne démo des Jours 1 et 2 :
-
-```
-php index.php
-```
-
-Démos des différentes couches (Jour 3) :
-
-```
-php examples/demo_repository.php
-php examples/demo_service.php
-php examples/demo_controller.php
-php examples/demo_autoload.php
-php examples/demo_exception.php
-php examples/demo_enum.php
-```
-
-Scripts de démonstration du Jour 2 :
-
-```
-php examples/demo_relations.php
-php examples/demo_inheritance.php
-php examples/demo_polymorphism.php
-```
-
-## Tests
-
-Tests du Jour 4 (MySQL doit être démarré) :
+**Scripts de test** (MySQL démarré). Chaque vérification affiche `[OK]` ou `[ECHEC]` :
 
 ```
 php tests/database-connection.php
@@ -121,21 +155,50 @@ php tests/authentication.php
 php tests/security.php
 ```
 
-Tests des Jours 1 à 3 :
+Tests des Jours 1 à 3 (en mémoire, sans base de données) :
 
 ```
 php tests/TicketTest.php
 php tests/UserTest.php
 php tests/NotificationTest.php
-```
-
-Chaque vérification affiche `[OK]` ou `[ECHEC]`. Les tests du Jour 1 sont toujours disponibles :
-
-```
 php tests/test-ticket.php
 php tests/test-methods.php
 php tests/test-encapsulation.php
 ```
+
+Les tests MySQL créent leurs propres données de test (e-mails uniques) et les suppriment à la fin.
+
+## Limites connues
+
+- L'affectation à un technicien et les commentaires existent dans le modèle objet (Jour 2) mais ne sont pas enregistrés dans la base : il n'y a pas de table `comments` ni de colonne pour le technicien.
+- Pas de modification du titre ou de la description depuis l'interface.
+- Pas de recherche, de filtres ni de pagination.
+- `display_errors` est coupé par l'application, mais une erreur qui arriverait avant le chargement de `config/bootstrap.php` (erreur de syntaxe par exemple) serait encore affichée tant que le réglage de WampServer reste à `On`.
+- Le cookie de session n'a pas l'option `Secure` (projet en HTTP local) et le nombre de tentatives de connexion n'est pas limité.
+- Bootstrap est chargé depuis un CDN : sans connexion internet, les pages s'affichent sans mise en forme.
+- Les tests MySQL utilisent la même base que l'application (pas de base de test séparée).
+- `displayNotification()` est une fonction et pas une classe, donc elle n'est pas chargée par l'autoloader et garde un `require_once`.
+
+## Auteur et contexte pédagogique
+
+Nassim Khial - Bachelor Informatique, 1re année, IPSSI Montpellier.
+
+Module « Programmation orientée objet avec PHP 8 », projet fil rouge Helpdesk réalisé sur 5 jours, un livrable Git par jour.
+
+---
+
+## Organisation du dépôt (branches)
+
+| Branche | Contenu |
+|---|---|
+| `j1` | Version figée à la fin du Jour 1 (classes et objets) |
+| `j2` | Jour 2 (relations, héritage, interfaces, polymorphisme) |
+| `j3` | Jour 3 (architecture en couches, Composer, enum) |
+| `j4` | Jour 4 (MySQL, PDO, CRUD, authentification, sécurité) |
+| `j5` | Jour 5 (recette, corrections, interface, documentation) |
+| `main` | Toujours la dernière version du projet |
+
+La version livrée porte le tag `v1.0.0`.
 
 ## Arborescence
 
@@ -143,55 +206,58 @@ php tests/test-encapsulation.php
 helpdesk/
 |-- config/
 |   |-- database.php              (lit le .env, paramètres de connexion)
-|   |-- bootstrap.php             (initialisation commune des pages web)
+|   |-- bootstrap.php             (initialisation des pages web, gestion des erreurs, badges)
 |-- database/
 |   |-- schema.sql                (création de la base et des tables)
-|   |-- seed.php                  (comptes et tickets de test)
-|-- public/                       (pages web)
+|   |-- seed.php                  (comptes et tickets de démonstration)
+|-- public/                       (seul dossier accessible depuis le navigateur)
+|   |-- index.php                 (page d'accueil : redirection)
 |   |-- login.php / logout.php
 |   |-- tickets.php               (liste + formulaire de création)
 |   |-- ticket.php                (détail d'un ticket)
 |   |-- ticket-create.php / ticket-status.php
-|   |-- index.php                 (scénario du Jour 3, en ligne de commande)
 |-- templates/
 |   |-- header.php / footer.php   (mise en page Bootstrap 5)
+|   |-- error.php                 (page d'erreur sans détail technique)
 |-- src/
-|   |-- Database/
-|   |   |-- Database.php          (connexion PDO unique)
-|   |-- Entities/                 (objets métier)
-|   |   |-- User.php, Client.php, Technician.php, Administrator.php
-|   |   |-- Ticket.php, Comment.php
-|   |   |-- TicketStatus.php      (enum des statuts)
-|   |-- Repositories/             (accès aux données)
-|   |   |-- TicketRepositoryInterface.php
-|   |   |-- InMemoryTicketRepository.php
-|   |   |-- TicketRepository.php  (MySQL)
-|   |   |-- UserRepository.php    (MySQL)
-|   |-- Services/                 (règles métier)
-|   |   |-- TicketService.php
-|   |   |-- AuthService.php
-|   |   |-- displayNotification.php
-|   |-- Controllers/
-|   |   |-- TicketController.php
-|   |-- Security/
-|   |   |-- Auth.php              (session, connexion, pages protégées)
-|   |   |-- Csrf.php              (jetons CSRF)
-|   |-- Interfaces/
-|   |   |-- NotifiableInterface.php
-|   |-- Exceptions/
-|   |   |-- TicketNotFoundException.php
-|-- examples/
+|   |-- Database/Database.php     (connexion PDO unique)
+|   |-- Entities/                 (objets métier : User, Client, Technician, Administrator, Ticket, Comment, enum TicketStatus)
+|   |-- Repositories/             (accès aux données : interface, version mémoire, TicketRepository et UserRepository MySQL)
+|   |-- Services/                 (règles métier : TicketService, AuthService)
+|   |-- Controllers/              (TicketController)
+|   |-- Security/                 (Auth : session et pages protégées, Csrf : jetons)
+|   |-- Interfaces/               (NotifiableInterface)
+|   |-- Exceptions/               (TicketNotFoundException)
+|-- examples/                     (démos des Jours 2 et 3, dont demo_jour3.php)
 |-- tests/
-|-- docs/
+|-- docs/                         (recette, revue de sécurité, base de données, bilans, captures)
 |-- .env.example
 |-- composer.json
-|-- index.php
+|-- index.php                     (démo des Jours 1 et 2)
 |-- README.md
 ```
 
 Tous les fichiers de `src/` utilisent le namespace `App\...` qui correspond à leur dossier (PSR-4), par exemple `App\Services\TicketService` dans `src/Services/TicketService.php`.
 
-## Fonctionnalités
+Parcours d'une requête : page de `public/` → `TicketController` → `TicketService` (règles métier et droits) → `TicketRepository` (SQL avec PDO) → MySQL. Aucune page ne contient de SQL.
+
+## Démos en ligne de commande (Jours 1 à 3)
+
+```
+php index.php
+php examples/demo_jour3.php
+php examples/demo_relations.php
+php examples/demo_inheritance.php
+php examples/demo_polymorphism.php
+php examples/demo_repository.php
+php examples/demo_service.php
+php examples/demo_controller.php
+php examples/demo_autoload.php
+php examples/demo_exception.php
+php examples/demo_enum.php
+```
+
+## Historique des fonctionnalités
 
 ### Jour 1
 
@@ -209,71 +275,46 @@ Tous les fichiers de `src/` utilisent le namespace `App\...` qui correspond à l
 ### Jour 3
 
 - **Architecture en couches** : Entities (objets métier), Repositories (stockage), Services (règles métier), Controllers (coordination).
-- **Repository en mémoire** : `InMemoryTicketRepository` range les tickets dans un tableau `[id => Ticket]` et implémente `TicketRepositoryInterface` (`save`, `findById`, `findAll`, `delete`).
-- **Service** : `TicketService` crée un ticket (titre et description obligatoires, statut `ouvert`, demandeur obligatoire), le consulte, le ferme (refus si déjà fermé) et le supprime (erreur si introuvable).
-- **Contrôleur** : `TicketController` appelle le service et renvoie un tableau avec `success` et le ticket, ou le message d'erreur.
-- **Autoloading** avec Composer (PSR-4) : plus besoin de `require` pour chaque classe.
-- **Exception personnalisée** : `TicketNotFoundException` (hérite de `RuntimeException`) est lancée par le service quand un ticket n'existe pas, avec le message « Ticket introuvable : identifiant 999. ». Le contrôleur l'attrape pour que l'application ne s'arrête pas.
-- **Enum** : `TicketStatus` (`OPEN`, `IN_PROGRESS`, `CLOSED`) remplace les chaînes de caractères pour le statut. Le ticket a une méthode `startProgress()` pour passer en cours.
+- **Repository en mémoire** : `InMemoryTicketRepository` implémente `TicketRepositoryInterface`.
+- **Service** et **contrôleur** : `TicketService` applique les règles, `TicketController` appelle le service et renvoie le résultat ou le message d'erreur.
+- **Autoloading** avec Composer (PSR-4).
+- **Exception personnalisée** : `TicketNotFoundException`.
+- **Enum** : `TicketStatus` (`OPEN`, `IN_PROGRESS`, `CLOSED`).
 
 ### Jour 4
 
-- **Base MySQL** : tables `users` et `tickets` reliées par une clé étrangère (détails dans `docs/base-de-donnees.md`).
-- **Connexion PDO** : la classe `Database` crée une seule connexion (mode exception, `utf8mb4`, vraies requêtes préparées) et la réutilise. Les paramètres viennent du fichier `.env`.
-- **TicketRepository (MySQL)** : `findAll()`, `findById()`, `findByUserId()`, `create()`, `update()`, `delete()`, toutes avec des requêtes préparées. Les lignes SQL sont transformées en objets `Ticket` (mapping).
-- **UserRepository** : `findByEmail()`, `findById()`, `create()`, `delete()`. Une ligne de la table devient un objet `Client`, `Technician` ou `Administrator` selon son rôle.
-- **TicketService** : description d'au moins 10 caractères, priorité autorisée, auteur existant dans la base, statut `ouvert` à la création, changement de statut (ouvert, en cours, fermé ; un ticket fermé ne change plus), règles des droits.
-- **Authentification** : formulaire de connexion, vérification avec `password_verify()`, session régénérée après la connexion, pages privées protégées, déconnexion.
-- **Sécurité** : requêtes préparées, échappement HTML avec `htmlspecialchars()`, jeton CSRF sur tous les formulaires, contrôle des droits côté serveur, méthode POST obligatoire pour les modifications.
-- **Interface web** avec Bootstrap 5 : liste des tickets, création, détail, changement de statut.
+- **Base MySQL** : tables `users` et `tickets` reliées par une clé étrangère.
+- **Connexion PDO** : la classe `Database` crée une seule connexion (mode exception, `utf8mb4`, vraies requêtes préparées). Paramètres lus dans le `.env`.
+- **TicketRepository** : `findAll()`, `findById()`, `findByUserId()`, `create()`, `update()`, `delete()`, avec transformation des lignes SQL en objets `Ticket`.
+- **UserRepository** : une ligne devient un objet `Client`, `Technician` ou `Administrator` selon son rôle.
+- **TicketService** : description d'au moins 10 caractères, priorité autorisée, auteur existant, statut `ouvert` à la création, changement de statut, règles des droits.
+- **Authentification** et **sécurité** : `password_verify()`, session régénérée, pages protégées, jeton CSRF, échappement HTML, POST obligatoire pour les modifications.
 
-### Droits par rôle
+### Jour 5
 
-| Action | user (client) | technician | admin |
-|---|---|---|---|
-| Voir ses propres tickets | oui | oui | oui |
-| Voir les tickets des autres | non (erreur 403) | oui | oui |
-| Créer un ticket | oui | oui | oui |
-| Changer le statut d'un ticket | non | oui | oui |
-
-### Tests de sécurité réalisés
-
-| Test du TP | Résultat |
-|---|---|
-| Titre contenant une apostrophe | Enregistré et affiché correctement (`tests/security.php`) |
-| Injection SQL dans un champ (`x' OR '1'='1'; DROP TABLE tickets; --`) | Enregistrée comme du simple texte, la table existe toujours |
-| Formulaire sans jeton CSRF | Refusé (erreur 403) |
-| Formulaire avec un jeton incorrect | Refusé (erreur 403) |
-| Titre contenant des balises HTML (`<script>`) | Affiché comme du texte, jamais exécuté |
-| Accès au ticket d'un autre utilisateur (en changeant l'id dans l'URL) | Refusé (erreur 403) |
-| Modification sans être connecté | Redirection vers `login.php` |
-| Appel de `ticket-create.php` ou `logout.php` en GET | Refusé (erreur 405) |
-| Identifiant de ticket inexistant | Erreur 404 « Ticket introuvable » |
+- **Recette** de 10 scénarios et **corrections** de 3 anomalies : page d'accueil (AN-01), erreurs techniques affichées (AN-02), session d'un utilisateur supprimé (AN-03).
+- **Interface** : badges de couleur pour les statuts et les priorités (avec le texte), message de confirmation après une création, formulaire qui garde les valeurs saisies en cas d'erreur, lien de navigation, tableau adapté aux petits écrans.
+- **Documentation** : recette, revue de sécurité, README réorganisé, bilan.
 
 ## Choix de conception
 
-- **`Utilisateur` renommé en `User`** pour suivre les noms demandés au Jour 2. Le prénom et le nom sont regroupés dans une seule propriété `name` (par exemple « Livai Ackerman »), comme dans l'énoncé.
-- **User est abstraite** : un utilisateur est toujours un client ou un technicien, donc on ne doit pas pouvoir créer un `User` « générique ».
-- **Propriétés de User en `protected`** : elles sont communes aux classes enfants et restent inaccessibles depuis l'extérieur. Les autres propriétés restent `private`.
-- **`getDisplayName()`** est écrite une seule fois dans User mais utilise `getRole()`, donc elle affiche « Livai Ackerman (Client) » ou « Erwin Smith (Technicien) » selon l'objet.
-- **Le créateur du ticket est obligatoire** (type `User`), alors que le technicien est facultatif (type `?Technician`, `null` tant que personne n'a pris le ticket).
-- **Les commentaires** sont un tableau initialisé à `[]`. Un commentaire connaît son ticket pour pouvoir indiquer son numéro dans la notification.
-- **Les valeurs de priorité et d'état restent en français** (basse, normale, haute, critique / ouvert, en_cours, ferme), comme au Jour 1.
-- **Les tests utilisent une fonction `verifier()`** plutôt que `assert()`, car les assertions PHP peuvent être désactivées selon la configuration.
+- **`Utilisateur` renommé en `User`** au Jour 2. Le prénom et le nom sont regroupés dans une seule propriété `name` dans l'objet, mais séparés dans la table `users` : le repository assemble les deux.
+- **User est abstraite** : un utilisateur est toujours un client, un technicien ou un administrateur.
+- **Propriétés de User en `protected`**, les autres propriétés en `private`.
+- **`getDisplayName()`** est écrite une seule fois dans User mais utilise `getRole()` : elle affiche « Livai Ackerman (Client) » ou « Erwin Smith (Technicien) » selon l'objet.
+- **Le créateur du ticket est obligatoire**, le technicien est facultatif (`?Technician`).
+- **Valeurs en français** pour la priorité et le statut, dans le code comme dans la base.
+- **Le service dépend de l'interface** `TicketRepositoryInterface` : le repository en mémoire (Jour 3) et le repository MySQL (Jour 4) sont interchangeables sans modifier le service.
+- **L'id d'un nouveau ticket** est donné par le repository (`AUTO_INCREMENT` de MySQL) grâce à `Ticket::assignId()`. Au Jour 3, il était calculé par le service.
+- **Le repository reçoit la connexion PDO** dans son constructeur : une seule connexion pour toute l'application.
+- **Les règles des droits sont dans le service** (`canAccess()`, `canChangeStatus()`).
+- **Le demandeur d'un nouveau ticket est toujours l'utilisateur connecté**, jamais une valeur envoyée par le formulaire.
+- **Même message d'erreur** pour un e-mail inconnu et un mauvais mot de passe.
+- **Gestion des erreurs** : un gestionnaire d'exceptions global écrit le détail dans le journal et affiche une page simple à l'utilisateur.
+- **Les fonctions d'affichage** (`e()`, `statusBadge()`, `priorityBadge()`) sont dans `config/bootstrap.php` : la couleur des badges relève de la présentation, pas du métier.
+- **Les tests utilisent une fonction `verifier()`** plutôt que `assert()`, car les assertions PHP peuvent être désactivées.
 
-- **Jour 3 : le service dépend de l'interface** `TicketRepositoryInterface` et pas directement du repository en mémoire, pour pouvoir le remplacer par un repository MySQL au Jour 4 sans toucher au service.
-- **Jour 3 : l'id d'un nouveau ticket** était calculé par le service (plus grand id existant + 1). **Depuis le Jour 4**, le service crée le ticket avec l'id `0` et c'est le repository qui lui donne son vrai id (`AUTO_INCREMENT` de MySQL, ou prochain id libre en mémoire) grâce à `Ticket::assignId()`.
-
-- **Jour 4 : `TicketRepository` implémente la même interface** que le repository en mémoire. Le service fonctionne avec les deux sans être modifié : c'est l'intérêt de dépendre d'une interface.
-- **Valeurs en français dans la base** (`ouvert`, `en_cours`, `ferme`, `basse`...) au lieu des valeurs anglaises du script d'exemple du TP, pour correspondre à l'enum `TicketStatus` et à la validation du Ticket déjà en place. Le statut `waiting` du TP n'a pas été ajouté car il n'existe pas dans le modèle.
-- **Prénom et nom séparés dans la table `users`** (demandé par le TP), mais une seule propriété `name` dans l'objet `User` (choix du Jour 2) : le repository assemble les deux.
-- **Colonne `speciality`** ajoutée à la table `users`, car la classe `Technician` a une spécialité. Classe **`Administrator`** ajoutée pour le rôle `admin`.
-- **Le repository reçoit la connexion PDO** dans son constructeur au lieu de la créer lui-même : une seule connexion pour toute l'application.
-- **Les règles des droits sont dans le service** (`canAccess()`, `canChangeStatus()`), et les pages passent par le contrôleur : aucune page ne contient de SQL.
-- **Le demandeur d'un nouveau ticket est toujours l'utilisateur connecté** (lu dans la session), jamais une valeur envoyée par le formulaire.
-- **Même message d'erreur** pour un e-mail inconnu et un mauvais mot de passe, pour ne pas révéler quels comptes existent.
-
-Le détail des relations est expliqué dans `docs/relations-objets.md`, le diagramme dans `docs/diagramme-classes.md` et la base de données dans `docs/base-de-donnees.md`. Les réponses aux questions de recul du Jour 4 sont dans `docs/bilan-jour-4.md`.
+Autres documents : `docs/relations-objets.md`, `docs/diagramme-classes.md` (Jour 2), `docs/base-de-donnees.md`, `docs/bilan-j1.md`, `docs/bilan-jour-2.md`, `docs/bilan-jour-4.md`, `docs/bilan-jour-5.md`.
 
 ## Difficultés rencontrées
 
@@ -303,13 +344,9 @@ Le détail des relations est expliqué dans `docs/relations-objets.md`, le diagr
 - Dans `tests/security.php`, `session_start()` affichait un avertissement « headers already sent » parce qu'un `echo` avait déjà eu lieu. La session doit être démarrée avant tout affichage.
 - Avec MySQL, c'est la base qui choisit l'id : il a fallu retirer `nextId()` du service et ajouter `assignId()` dans `Ticket`.
 
-## Limites connues et fonctionnalités non terminées
+### Jour 5
 
-- Les commentaires et le technicien affecté existent dans les objets (Jour 2) mais ne sont pas encore enregistrés dans la base : il n'y a pas encore de tables `comments` ni de colonne pour le technicien.
-- Pas de modification du titre ou de la description depuis l'interface web (la méthode `update()` du repository existe et est testée).
-- Bootstrap est chargé depuis un CDN : sans connexion internet, les pages s'affichent sans mise en forme.
-- `public/index.php` reste le scénario du Jour 3 en ligne de commande ; l'entrée web est `public/login.php`.
-- `displayNotification()` est une fonction et pas une classe, donc elle n'est pas chargée par l'autoloader et garde un `require_once`.
+- La recette a montré 3 anomalies qui n'étaient pas visibles en utilisation normale : la page d'accueil était restée celle du Jour 3, une base arrêtée affichait les chemins des fichiers, et une réinitialisation de la base pendant une session provoquait une erreur PHP. Chacune a été reproduite, corrigée dans la bonne couche, puis retestée (voir `docs/recette-j5.md`).
 
 ## Avancement du module
 
@@ -317,8 +354,4 @@ Le détail des relations est expliqué dans `docs/relations-objets.md`, le diagr
 - [x] Jour 2 : relations, héritage, interfaces et polymorphisme
 - [x] Jour 3 : architecture en couches, namespaces, autoloading et Composer
 - [x] Jour 4 : MySQL, PDO, repositories et sécurisation
-- [ ] Jour 5 : tests, livraison et soutenance
-
-## Auteur
-
-Nassim Khial
+- [x] Jour 5 : recette, corrections, documentation et livraison
